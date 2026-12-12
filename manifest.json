@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "vince.skate-weather",
+  "name": "Skate Weather",
+  "version": "1.0.0",
+  "author": "vince",
+  "description": "Skate weather score, dry-ground check, 7-day forecast, and ranked skate spots",
+  "kinds": ["bar-widget"],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Skate Weather",
+    "description": "Skate weather score, dry-ground check, 7-day forecast, and ranked skate spots",
+    "category": "Info",
+    "allowMultiple": false,
+    "defaultSection": "center"
+  }
+}
