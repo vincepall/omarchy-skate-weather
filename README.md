@@ -35,6 +35,11 @@ rm -f ~/.local/state/omarchy/skate-weather.json
 
 ## Network & Privacy
 
+- **Explicit location choice first:** When no spots are saved, the plugin makes **no automatic network or geolocation requests** on startup. Network lookups begin only after you either add a spot in Settings or explicitly click **Detect location / Use current location (`󰆤`)**.
+- **Destinations and data sent:**
+  - `https://geo.omarchy.org/` — contacted **only** when you click **Detect location** or **Use current location (`󰆤`)**; receives your network IP address to return an approximate city name and coordinates.
+  - `https://api.open-meteo.com/v1/forecast` — receives your chosen spot coordinates (`latitude`, `longitude`) to fetch daily and hourly weather forecasts.
+  - `https://geocoding-api.open-meteo.com/v1/search` — contacted **only** when you type in the Settings spot search box; receives the place search text you enter.
 - Saves user spots and preferences locally in `~/.local/state/omarchy/skate-weather.json` without modifying Omarchy system configs.
 - Periodic 30-minute auto-refresh can be enabled or disabled in Settings.
 - All network responses use fixed HTTPS endpoints with strict timeouts and size limits; all dynamic text is rendered as plain text.

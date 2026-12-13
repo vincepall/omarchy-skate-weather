@@ -45,6 +45,8 @@
   "spots.empty": "Save skate spots in Settings to rank them here.",
   "spots.saveCurrent": "Save %1",
   "spots.addSpot": "Add spot",
+  "spots.detectLocation": "Detect location",
+  "spots.setupPrompt": "Choose a location to get started. Add a spot in Settings (searches geocoding-api.open-meteo.com) or click Detect location to look up your approximate city via geo.omarchy.org (sends your IP) and fetch forecasts from api.open-meteo.com (sends coordinates).",
   "spots.noData": "No weather data yet. Click refresh or add a spot in Settings.",
   "spots.loading": "Fetching skate weather...",
   "settings.unit": "Temperature unit",

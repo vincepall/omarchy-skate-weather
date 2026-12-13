@@ -456,10 +456,10 @@ BarWidget {
       activeSpotId: nextActive,
       spots: nextSpots
     })
-    if (nextSpots.length === 0 && !detectedSpot) {
-      detectLocation()
-    } else {
+    if (nextSpots.length > 0 || root.usingCurrentLocation) {
       Qt.callLater(root.fetchAllWeather)
+    } else {
+      root.reportsById = ({})
     }
   }
 
@@ -505,10 +505,7 @@ BarWidget {
   function fetchAllWeather() {
     if (previewScore >= 0) return
     var spots = root.effectiveSpots
-    if (spots.length === 0) {
-      if (!detectedSpot) detectLocation()
-      return
-    }
+    if (spots.length === 0) return
     var url = Model.buildOpenMeteoUrl(spots)
     if (!url) return
     weatherProc.pendingSpots = spots.slice()
@@ -559,16 +556,13 @@ BarWidget {
     onLoaded: {
       root.pluginConfig = Model.parseStateFile(text())
       root.configLoaded = true
-      if (root.savedSpots.length === 0 && !root.detectedSpot) {
-        root.detectLocation()
-      } else {
+      if (root.savedSpots.length > 0) {
         root.fetchAllWeather()
       }
     }
     onLoadFailed: {
       root.pluginConfig = Model.defaultState()
       root.configLoaded = true
-      if (!root.detectedSpot) root.detectLocation()
     }
   }
 
@@ -638,7 +632,7 @@ BarWidget {
   Timer {
     id: refreshTimer
     interval: 30 * 60 * 1000
-    running: root.autoRefreshEnabled && root.previewScore < 0
+    running: root.autoRefreshEnabled && root.previewScore < 0 && root.effectiveSpots.length > 0
     repeat: true
     onTriggered: root.fetchAllWeather()
   }
@@ -991,14 +985,48 @@ BarWidget {
           }
         }
 
-        // Empty / loading placeholder
-        PlainText {
+        // Empty / first-run explicit location choice & loading placeholder
+        Column {
           width: parent.width
+          spacing: Style.space(8)
           visible: root.todayData === null
-          text: (root.fetchingWeather || root.detectingLocation) ? strings.t("spots.loading") : strings.t("spots.noData")
-          font.pixelSize: Style.font.body
-          color: Commons.Color.muted
-          wrapMode: Text.WordWrap
+
+          PlainText {
+            width: parent.width
+            text: (root.fetchingWeather || root.detectingLocation)
+              ? strings.t("spots.loading")
+              : (root.effectiveSpots.length === 0 ? strings.t("spots.setupPrompt") : strings.t("spots.noData"))
+            font.pixelSize: Style.font.bodySmall
+            color: Commons.Color.muted
+            wrapMode: Text.WordWrap
+            lineHeight: 1.25
+          }
+
+          RowLayout {
+            width: parent.width
+            spacing: Style.space(6)
+            visible: !root.fetchingWeather && !root.detectingLocation && root.effectiveSpots.length === 0
+
+            Button {
+              bordered: true
+              iconText: "󰐕"
+              text: strings.t("spots.addSpot")
+              fontSize: Style.font.bodySmall
+              onClicked: {
+                root.settingsOpen = true
+                root.searchQuery = ""
+                root.searchResults = []
+              }
+            }
+
+            Button {
+              bordered: true
+              iconText: "󰆤"
+              text: strings.t("spots.detectLocation")
+              fontSize: Style.font.bodySmall
+              onClicked: root.useCurrentLocation()
+            }
+          }
         }
 
         PanelSeparator {
